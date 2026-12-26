@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Club Finance Manager</title>
+    <meta name="claude:search"
+        content="A savings and loan record book for a club. Members see their savings and loans; admins record monthly meeting payments, manage members and approve loans. Prototype with a green ledger look.">
+    <style>
+        :root {
+            --bg: #f3f7f5;
+            --card: #fff;
+            --ink: #14231d;
+            --line: #c5d6cd;
+            --acc: #11694a;
+            --on: #fff;
+            --bad: #a8323a;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme=light]) {
+                --bg: #101b17;
+                --card: #17261f;
+                --ink: #e6f0ea;
+                --line: #31493e;
+                --acc: #63c79c;
+                --on: #092016;
+                --bad: #ff969c;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme=dark] {
+            --bg: #101b17;
+            --card: #17261f;
+            --ink: #e6f0ea;
+            --line: #31493e;
+            --acc: #63c79c;
+            --on: #092016;
+            --bad: #ff969c;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 system-ui, sans-serif
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 16px
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: Georgia, serif;
+            line-height: 1.2
+        }
+
+        section {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+            margin: 12px 0
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            font: inherit;
+            color: var(--ink);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 7px 9px;
+            max-width: 100%
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.p {
+            background: var(--acc);
+            color: var(--on);
+            border-color: var(--acc)
+        }
+
+        label {
+            display: inline-block;
+            margin: 4px 8px 4px 0
+        }
+
+        label>span {
+            display: block;
+            font-size: 13px
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .w {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 6px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap
+        }
+
+        img,
+        .av {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--line);
+            display: inline-block;
+            vertical-align: middle
+        }
+
+        .g {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px
+        }
+
+        .g b {
+            display: block;
+            font: 22px Georgia, serif
+        }
+
+        #msg {
+            color: var(--bad);
+            font-weight: 600
+        }
+
+        body {
+            font-size: 16px
+        }
+
+        main {
+            max-width: 980px;
+            padding: 20px 16px 48px
+        }
+
+        h1 {
+            margin: 0 0 14px;
+            padding: 18px 22px;
+            border-radius: 14px;
+            background: var(--acc);
+            color: var(--on);
+            font-size: 26px
+        }
+
+        h2,
+        h3 {
+            margin: 0 0 12px
+        }
+
+        h3 {
+            font-size: 19px
+        }
+
+        section h3~h3 {
+            margin-top: 22px
+        }
+
+        section {
+            border-radius: 14px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 2px 10px #00000012
+        }
+
+        nav {
+            gap: 8px;
+            margin-bottom: 8px
+        }
+
+        nav button {
+            border-radius: 999px;
+            padding: 8px 16px
+        }
+
+        button {
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-weight: 600
+        }
+
+        button:hover {
+            border-color: var(--acc)
+        }
+
+        button.p:hover {
+            filter: brightness(1.1)
+        }
+
+        input,
+        select,
+        textarea {
+            border-radius: 8px;
+            padding: 9px 11px;
+            background: var(--bg)
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus,
+        button:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 1px
+        }
+
+        input[type=checkbox] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--acc);
+            vertical-align: middle
+        }
+
+        label {
+            margin: 6px 12px 6px 0
+        }
+
+        label>span {
+            margin-bottom: 3px;
+            font-weight: 600
+        }
+
+        .g {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px
+        }
+
+        .g>div {
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-left: 5px solid var(--acc);
+            border-radius: 10px;
+            background: var(--bg);
+            font-size: 14px
+        }
+
+        .g b {
+            margin-top: 6px;
+            font-size: 24px
+        }
+
+        th {
+            background: var(--bg);
+            font-size: 13px
+        }
+
+        th,
+        td {
+            padding: 10px
+        }
+
+        tbody tr:hover {
+            background: var(--bg)
+        }
+
+        #msg:empty {
+            display: none
+        }
+
+        #msg {
+            padding: 10px 14px;
+            border: 1px solid var(--bad);
+            border-radius: 8px;
+            background: var(--card)
+        }
+    </style>
+</head>
+
+<body>
+    <main id="app"></main>
+    <script>
+        const KEY = 'clubfin1';
+        const fresh = () => ({
+            club: { name: 'My Club', estd: '2080-01-01', meet: '1st Saturday', time: '10:00', currency: 'NPR', type: 'Savings and credit', rules: '', month: '2083-09', monthly: 1000, r1: 1, r2: 2, months: 5, reserve: 0, openInt: 0 },
+            members: [{ id: 1, name: 'Admin', join: '2080-01-01', pin: '1234', admin: '2080-01-01', save: 0, loans: [], dueDep: 0, dueInt: 0, hist: [], paid: '', active: true, pic: '' }], req: [], log: []
+        });
+        const persist = () => save(); let D = fresh(), me = null, tab = 'home', edit = null, msg = '';
+        try { const s = localStorage.getItem(KEY); if (s) D = JSON.parse(s) } catch (e) { }
+        let file = null, queue = Promise.resolve();
+        const writeFile = () => { if (!file) return; const h = file, text = JSON.stringify(D); queue = queue.then(async () => { const w = await h.createWritable(); await w.write(text); await w.close() }).catch(() => { alert('Could not save to the data file. Check that the drive is connected, then download a backup.') }) };
+        const save = () => { writeFile(); try { localStorage.setItem(KEY, JSON.stringify(D)) } catch (e) { msg = 'This browser could not save. Changes will be lost on reload.' } };
+        const $ = i => document.getElementById(i), v = i => $(i).value.trim(), num = i => Math.max(0, +$(i).value || 0);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        const c = () => D.club, rs = n => esc(c().currency) + ' ' + (+n).toLocaleString('en-IN');
+        const r2 = n => Math.round(n * 100) / 100, sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+        const M = id => D.members.find(m => m.id == id), act = () => D.members.filter(m => m.active).sort((a, b) => a.name.localeCompare(b.name));
+        const owed = m => sum(m.loans, l => l.bal);
+        const diff = (a, b) => { const [x, y] = a.split('-'), [p, q] = b.split('-'); return (p - x) * 12 + (q - y) };
+        const next = s => { let [y, m] = s.split('-').map(Number); if (++m > 12) { m = 1; y++ } return y + '-' + String(m).padStart(2, '0') };
+        const okM = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+        const fixedAt = (m, month) => m && m.fixed != null && (!m.until || month <= m.until) ? m.fixed : undefined;
+        const manual = l => fixedAt(D.members.find(m => m.loans.includes(l)), c().month);
+        const rate = l => manual(l) ?? (diff(l.prev && diff(l.start, c().month) <= 0 ? l.prev : l.start, c().month) < c().months ? c().r1 : c().r2);
+        const interest = m => r2(sum(m.loans, l => l.bal > 0 && diff(l.date, c().month) > 0 ? l.bal * rate(l) / 100 : 0));
+        const okD = s => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[0-2])$/.test(s), okL = s => okD(s) && s.slice(0, 7) <= c().month, BAD = 'Write the loan date as YYYY-MM-DD (BS), not later than the meeting month.';
+        function totals() { const s = sum(D.members, m => m.save), i = r2(+c().openInt + sum(D.members, m => sum(m.hist, h => h.int))), o = sum(D.members, owed), x = r2(-sum((D.other || []).filter(e => e.a < 0), e => e.a)), total = r2(s + i - x), cash = r2(total - o), avail = Math.max(0, cash); return { s, i, o, x, cash, total, avail, free: r2(Math.max(0, cash - c().reserve)) } }
+        function log(t) { D.log.unshift({ by: me.name, at: new Date().toLocaleString(), t }) }
+        function say(t) { msg = t; draw() }
+        const inp = (id, l, val = '', t = 'text') => `<label><span>${l}</span><input id="${id}" type="${t}" value="${esc(val)}"></label>`;
+        const btn = (a, l, p) => `<button class="${p ? 'p' : ''}" onclick="${a}">${l}</button>`;
+        const table = (h, rows) => `<div class="w"><table><tr>${h.map(x => '<th>' + x).join('')}</tr>${rows.join('') || '<tr><td>Nothing yet</td></tr>'}</table></div>`;
+        const pic = m => m.pic ? `<img src="${m.pic}" alt="">` : '<span class="av"></span>';
+
+        function home() {
+            const k = c(); return `<section><h2>${esc(k.name)}</h2><p>${esc(k.type)}. Established ${esc(k.estd)} BS. Meets ${esc(k.meet)} at ${esc(k.time)}. ${act().length} members. Monthly deposit ${rs(k.monthly)}.</p><p style="white-space:pre-wrap">${esc(k.rules)}</p></section>
+<section><h3>Log in</h3>${inp('who', 'Name')}${inp('pin', 'PIN', '', 'password')}<p>${btn('login(0)', 'Member login')} ${btn('login(1)', 'Admin login', 1)}</p>${D.members.some(m => m.admin && m.pin === '1234') ? '<p>Default admin PIN: 1234. Please change it after logging in.</p>' : ''}</section>`
+        }
+        function login(a) {
+            const who = v('who').toLowerCase(), pin = v('pin'), m = act().find(m => m.name.trim().toLowerCase() === who && m.pin === pin); if (!m) return say2('Wrong name or PIN. Try again.'); if (a && !m.admin) return say2('This member does not have admin access.');
+            me = m; adm = !!a; tab = a ? 'entry' : 'my'; say('')
+        }
+
+        function fundView() { const t = totals(); return `<section><h3>Club fund</h3><div class="g">${[['Total fund', t.total], ['Interest earned', t.i], ['Other expenses', t.x], ['Out on loan', t.o], ['Emergency reserve', c().reserve], ['Available for loan', t.free]].map(x => `<div>${x[0]}<b>${rs(x[1])}</b></div>`).join('')}</div>${t.cash < 0 ? '<p><b>Loans are more than the recorded fund. Some savings or interest records are missing.</b></p>' : ''}<h3>Other Expenses</h3>${inp('od', 'Date (YYYY-MM-DD)')}${inp('on', 'Details')}${inp('oa', 'Amount', '', 'number')} ${btn('addExpense()', 'Add expense', 1)}${table(['Date', 'Details', 'Amount', ''], (D.other || []).map((e, k) => e.a < 0 ? `<tr><td>${esc(e.d)}<td>${esc(e.n)}<td>${rs(-e.a)}<td>${btn(`delExpense(${k})`, 'Delete')}` : '').filter(Boolean))}<h3>Loans counted as given</h3>${table(['Member', 'Saved', 'Loan remaining'], act().map(m => `<tr><td>${esc(m.name)}<td>${rs(m.save)}<td>${rs(owed(m))}`))}</section>` }
+        function setRate() {
+            const m = M(v('fm')), x = v('fr'), n = Number(x); if (x === '' || !(n >= 0 && n <= 100)) return say2('Enter a rate from 0 to 100.'); const k = Number(v('fn')); if (v('fn') !== '' && !(Number.isInteger(k) && k > 0 && k <= 600)) return say2('Enter a whole number of months.');
+            let end = ''; if (k) { end = m.paid === c().month ? next(c().month) : c().month; for (let i = 1; i < k; i++)end = next(end) } log(`manual interest rate for ${m.name}: ${m.fixed ?? 'automatic'} \u2192 ${n}%`); m.fixed = n; m.until = end; save(); say('Rate set for ' + m.name + '.')
+        }
+        function clearRate(id) { const m = M(id); log(`manual interest rate removed for ${m.name} (was ${m.fixed}%)`); delete m.fixed; delete m.until; save(); say('Automatic rate restored.') }
+        function addExpense() { const d = v('od'), n = v('on'), a = num('oa'); if (!okD(d) || !n || !a) return say2('Enter a date, details and an amount above zero.'); if (a > totals().cash) return say2('This expense is more than the money not out on loan.'); (D.other = D.other || []).push({ d, n, a: -a }); log(`expense ${a} on ${d}: ${n}`); save(); say('Expense recorded.') }
+        let delKey = -1;
+        function delExpense(k) { const e = D.other[k]; if (delKey !== k) { delKey = k; return say2('Press Delete again to confirm.') } delKey = -1; D.other.splice(k, 1); log(`deleted expense ${-e.a} on ${e.d}: ${e.n}`); save(); say('Expense deleted.') }
+        function my() {
+            const m = me, i = interest(m), paid = m.paid === c().month, dep = paid ? 0 : +c().monthly;
+            return `<section>${pic(m)} <h2>${esc(m.name)}</h2><p>Joined ${esc(m.join)} BS</p><div class="g"><div>Total saved<b>${rs(m.save)}</b></div><div>Loan remaining<b>${rs(owed(m))}</b></div><div>Month count<b>${owed(m) ? [...new Set(m.loans.filter(l => l.bal > 0).map(l => Math.max(0, since(l))))].join(' and ') : 'No loan'}</b></div><div>Interest rate<b>${!owed(m) ? 'No loan' : rates(m) === 'no rate' ? 'Starts next month' : rates(m)}</b></div><div>To pay at ${c().month} meeting<b>${rs(r2(dep + m.dueDep + m.dueInt + (paid ? 0 : i)))}</b></div></div></section>
+<section><h3>Loan history</h3>${table(['Taken', 'Amount', 'Remaining', 'Current rate', 'Type'], m.loans.map(l => `<tr><td>${l.date}<td>${rs(l.amt)}<td>${rs(l.bal)}<td>${l.bal ? rate(l) + '%' : 'Cleared'}<td>${l.em ? 'Emergency' : 'Regular'}`))}
+<h3>Payment history</h3>${table(['Month', 'Deposit', 'Interest', 'Loan repaid', 'New loan'], m.hist.map(h => `<tr><td>${h.m}<td>${rs(h.dep)}<td>${rs(h.int)}<td>${rs(h.rep)}<td>${rs(h.loan)}`))}</section>
+<section><h3>Request a loan</h3>${inp('rq', 'Amount', '', 'number')}${btn('request()', 'Send request', 1)}${table(['Month', 'Amount', 'Status'], D.req.filter(r => r.mid == m.id).map(r => `<tr><td>${r.m}<td>${rs(r.amt)}<td>${r.status}`))}</section>`
+        }
+        function request() { const a = num('rq'); if (!a) return say2('Enter an amount above zero.'); if (a > totals().free) return say2(`Request not accepted. The most you can request now is ${c().currency} ${totals().free}.`); D.req.push({ id: Date.now(), mid: me.id, amt: a, m: c().month, status: 'Pending' }); log('requested a loan of ' + a); save(); say('Request sent.') }
+
+        function addLoan(m, a, em, d) { const t = totals(); if (a > (em ? t.cash : t.free)) return false; if (d.slice(0, 7) === c().month) m.hist.push({ m: c().month, dep: 0, int: 0, rep: 0, loan: a }); restart(m.loans, d.slice(0, 7)); m.loans.push({ date: d, start: d, amt: a, bal: a, em }); return true }
+        const canRenew = m => m.loans.some(l => l.bal > 0 && since(l) >= c().months - 1);
+        const restart = (loans, month) => loans.forEach(l => { if (l.bal > 0 && l.start.slice(0, 7) !== month) { l.prev = l.start; l.start = month } });
+        const since = l => diff(l.prev && diff(l.start, c().month) <= 0 ? l.prev : l.start, c().month);
+        const rates = m => [...new Set(m.loans.filter(l => l.bal > 0 && diff(l.date, c().month) > 0).map(l => rate(l) + '%'))].join(' and ') || 'no rate';
+        function nextText(m, pay, loan, ren) {
+            const month = next(c().month), a = m.loans.map(l => ({ ...l })); let left = pay; for (const l of a) { const x = Math.min(l.bal, left); l.bal = r2(l.bal - x); left = r2(left - x) }
+            if (ren) restart(a, c().month); if (loan) { restart(a, c().month); a.push({ date: c().month, start: c().month, bal: loan }) }
+            const i = r2(sum(a, l => l.bal * (fixedAt(m, month) ?? (diff(l.start, month) < c().months ? c().r1 : c().r2)) / 100)); const pct = [...new Set(a.filter(l => l.bal > 0).map(l => (fixedAt(m, month) ?? (diff(l.start, month) < c().months ? c().r1 : c().r2)) + '%'))].join(' and '); return `Next month (${month}) interest: ${rs(i)}${pct ? ' at ' + pct : ''} on a loan of ${rs(r2(sum(a, l => l.bal)))}`
+        }
+        let sel = '';
+        const meetDate = mo => (D.dates || {})[mo] || D.members.flatMap(m => m.loans).find(l => l.mtg === mo)?.date || '';
+        function pastMeetings() {
+            const all = [...new Set([...Object.keys(D.dates || {}), ...D.members.flatMap(m => m.hist.map(h => h.m))])].filter(x => x < c().month).sort().reverse();
+            if (!all.length) return '<section><h3>Previous meetings</h3><p>No previous meetings yet.</p></section>';
+            const q = sel.trim(), mo = q ? all.find(x => x === q.slice(0, 7)) : all[0];
+            return `<section><h3>Previous meetings</h3><label><span>Search by date or month (BS)</span><input id="mq" list="ml2" value="${esc(q)}" placeholder="YYYY-MM-DD or YYYY-MM"></label><datalist id="ml2">${all.map(x => `<option value="${x}">`).join('')}</datalist> ${btn("sel=v('mq');draw()", 'Search', 1)}<p>${mo ? `<b>Meeting ${mo}</b>, date: ${esc(meetDate(mo) || 'not recorded')}` : 'No meeting found for ' + esc(q) + '.'}</p></section>` + (mo ? summary(mo) : '')
+        }
+        function entry() {
+            return `<section><h3>Meeting entry for ${c().month}</h3><p>Save each member, then end the meeting.</p><label><span>Meeting date (YYYY-MM-DD), enter once</span><input value="${esc((c().mdate || '').startsWith(c().month) ? c().mdate : '')}" placeholder="${c().month}-DD" onchange="c().mdate=this.value.trim();save()"></label></section>` + act().map(m => {
+                const n = m.id, done = m.paid === c().month;
+                return `<section>${pic(m)} <b>${esc(m.name)}</b>, saved ${rs(m.save)}<br><b>Net loan to pay: ${rs(owed(m))}</b>${owed(m) ? '<br>Month count: ' + [...new Set(m.loans.filter(l => l.bal > 0).map(l => Math.max(0, since(l))))].join(' and ') : ''}${owed(m) ? '<br>Interest rate: ' + (rates(m) === 'no rate' ? 'starts next month' : rates(m)) : ''}${done ? '<br><b>' + nextText(m, 0, 0, false) + '</b>' : ''}${done ? '<p>Saved for this month.</p>' : `<p><label><input type="checkbox" id="d${n}"> Monthly deposit: ${rs(c().monthly)}</label>${m.dueDep ? `<br><label><input type="checkbox" id="a${n}"> Unpaid deposit from earlier: ${rs(m.dueDep)}</label>` : ''}<br><label><input type="checkbox" id="c${n}"> Interest to be paid</label>${inp('i' + n, 'Interest amount at ' + rates(m), r2(interest(m) + m.dueInt), 'number')}<br>${inp('p' + n, 'Loan repayment', 0, 'number')}${inp('l' + n, 'New loan', 0, 'number')}${canRenew(m) ? `<label><input type="checkbox" id="n${n}" onchange="$('m${n}').hidden=!this.checked"> Renew loan (restart at ${c().r1}%)</label><br><b id="m${n}" hidden>Interest rate will be reset to ${c().r1}% when you save this entry.</b>` : ''}</p>${btn(`record(${n})`, 'Save entry', 1)} ${btn(`skip(${n})`, 'Mark as not paid')}`}</section>`
+            }).join('') + summary(c().month) + btn('closeMonth()', 'End this meeting (' + c().month + ')', 1) + pastMeetings()
+        }
+        function summary(mo) {
+            const R = D.members.map(m => { const h = m.hist.filter(x => x.m === mo), nl = r2(sum(m.loans.filter(l => (l.mtg || l.date.slice(0, 7)) === mo), l => l.amt)); if (!h.length && !nl) return null; const a = ['dep', 'int', 'rep'].map(k => r2(sum(h, x => x[k]))); a.push(nl); return [m.name + (h.some(x => x.miss) ? ' (not paid)' : ''), ...a, r2(a[0] + a[1] + a[2] - a[3])] }).filter(Boolean), T = [1, 2, 3, 4, 5].map(i => r2(sum(R, r => r[i])));
+            return `<section><h3>Collected in ${mo}: ${rs(T[4])}</h3><p>Deposit + interest + loan repayment − new loans. A minus figure means more was lent than collected.</p>${table(['Member', 'Deposit', 'Interest', 'Repaid', 'New loan', 'Net'], R.concat(R.length ? [['Total', ...T]] : []).map(r => `<tr><td>${esc(r[0])}` + r.slice(1).map(x => '<td>' + rs(x)).join('')))}</section>`
+        }
+        function record(id) {
+            const m = M(id), due = num('i' + id), ip = $('c' + id).checked, dp = $('d' + id).checked, rep = num('p' + id), loan = num('l' + id), ren = !!$('n' + id)?.checked;
+            if (rep > owed(m)) return say2('Repayment is more than the remaining loan.');
+            const ld = c().mdate || ''; if (loan && (!okD(ld) || !ld.startsWith(c().month))) return say2(`Enter the meeting date at the top (${c().month}-DD).`);
+            if (!dp || (m.dueDep && !$('a' + id)?.checked) || (due > 0 && !ip)) return say2('Monthly deposit and interest are compulsory. Tick them, or use Mark as not paid.');
+            if (ren && !ip) return say2('Interest must be paid before a loan can be renewed.');
+            const ap = !!$('a' + id)?.checked, dep = (dp ? +c().monthly : 0) + (ap ? m.dueDep : 0), int = ip ? due : 0, t = totals();
+            if (loan > Math.max(0, t.cash + dep + int + rep - c().reserve)) return say2('Not enough money available for this loan.');
+            const old = `savings ${m.save}, loan ${owed(m)}`;
+            m.dueDep = (ap ? 0 : m.dueDep) + (dp ? 0 : +c().monthly); m.dueInt = ip ? 0 : due; m.save += dep;
+            let left = rep; for (const l of m.loans) { const x = Math.min(l.bal, left); l.bal = r2(l.bal - x); left = r2(left - x) }
+            if (ren) m.loans.forEach(l => { l.start = c().month; delete l.prev });
+            if (loan) restart(m.loans, c().month);
+            if (loan) m.loans.push({ mtg: c().month, date: ld, start: ld, amt: loan, bal: loan });
+            m.hist.push({ m: c().month, dep, int, rep, loan, ren }); m.paid = c().month;
+            log(`${m.name} ${c().month}: deposit ${dep}, interest ${int}, repaid ${rep}, loan ${loan}${ren ? ', renewed' : ''} (${old} → savings ${m.save}, loan ${owed(m)})`); save(); say(m.name + ' saved.')
+        }
+        let skipId = 0;
+        function skip(id) { const m = M(id), k = id + c().month; if (skipId !== k) { skipId = k; return say2(`Press Mark as not paid again to confirm for ${m.name}.`) } const int = interest(m); m.dueDep += +c().monthly; m.dueInt = r2(m.dueInt + int); m.paid = c().month; m.hist.push({ m: c().month, dep: 0, int: 0, rep: 0, loan: 0, miss: true }); skipId = 0; log(`${m.name} ${c().month}: not paid, carried forward deposit ${c().monthly}, interest ${int}`); save(); say(m.name + ' marked as not paid.') }
+        function closeMonth() {
+            const left = act().filter(m => m.paid !== c().month);
+            if (left.length) return say2('Save an entry for: ' + left.map(m => m.name).join(', '));
+            log('ended meeting ' + c().month); D.last = c().month; if ((c().mdate || '').startsWith(c().month)) (D.dates = D.dates || {})[c().month] = c().mdate; sel = ''; c().month = next(c().month); save(); say('Meeting ended.')
+        }
+
+        let det = null;
+        function detail(m) { return `<section>${btn('det=null;draw()', 'Back to members')} <p>${pic(m)}</p><h2>${esc(m.name)}</h2><p>Joined: ${esc(m.join)}<br>Date of birth: ${esc(m.dob || 'Not added')}<br>Admin since: ${esc(m.admin || 'Not an admin')}<br>Mobile: ${esc(m.phone || 'Not added')}<br>Email: ${esc(m.email || 'Not added')}</p><div class="g"><div>Total saved<b>${rs(m.save)}</b></div><div>Loan remaining<b>${rs(owed(m))}</b></div><div>Unpaid deposit<b>${rs(m.dueDep)}</b></div><div>Unpaid interest<b>${rs(m.dueInt)}</b></div></div><h3>Loan history</h3>${table(['Taken', 'Amount', 'Remaining'], m.loans.map(l => `<tr><td>${esc(l.date)}<td>${rs(l.amt)}<td>${rs(l.bal)}`))}<h3>Payment history</h3>${table(['Month', 'Deposit', 'Interest', 'Repaid', 'New loan'], m.hist.map(h => `<tr><td>${esc(h.m)}<td>${rs(h.dep)}<td>${rs(h.int)}<td>${rs(h.rep)}<td>${rs(h.loan)}`))}<p>${btn(`edit=${m.id};draw()`, 'Edit profile', 1)} ${btn(`pid=${m.id};draft=null;armed='';tab='past';det=null;say('')`, 'Edit loans and payments')}</p></section>` }
+        function members() {
+            const m = edit ? M(edit) : null; if (!m && det && M(det)?.active) return detail(M(det)); return `<section ${m ? 'hidden' : ''}><h3>Members</h3>${table(['', 'Name', 'Saved', 'Loan', 'Admin since', ''], act().map(x => `<tr><td>${pic(x)}<td>${esc(x.name)}<td>${rs(x.save)}<td>${rs(owed(x))}<td>${x.admin || 'No'}<td>${btn(`det=${x.id};edit=null;draw()`, 'Show detail')}`))}</section>
+<section><h3>${m ? 'Edit ' + esc(m.name) : 'Add member'}</h3>${inp('mn', 'Name', m?.name)}${inp('mj', 'Join date (BS)', m?.join || c().month + '-01')}${inp('mp', 'PIN', m?.pin)}${inp('ms', 'Total saved', m ? m.save : 0, 'number')}${m ? '' : inp('ml', 'Existing loan', 0, 'number') + inp('mls', 'Loan date (YYYY-MM-DD)')}<label><span>Picture</span><input type="file" id="mf" accept="image/*" onchange="photo(this)"></label><label><input type="checkbox" id="ma" ${m?.admin ? 'checked' : ''}> Admin access</label><p>${btn('saveMember()', m ? 'Save changes' : 'Add member', 1)} ${m ? btn('removeMember()', 'Remove') + ' ' + btn('edit=null;draw()', 'Cancel') + ' ' + btn(`pid=${m.id};draft=null;armed='';tab='past';edit=null;det=null;say('')`, 'Edit loans and payments') : ''}</p></section>`
+        }
+        let newPic = '';
+        function photo(el) { const f = el.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const k = document.createElement('canvas'); k.width = k.height = 160; const s = Math.min(im.width, im.height); k.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 160, 160); newPic = k.toDataURL('image/jpeg', .8); URL.revokeObjectURL(im.src) }; im.src = URL.createObjectURL(f) }
+        function saveMember() {
+            const name = v('mn'), pin = v('mp'), ad = $('ma').checked; if (!name || !pin) return say2('Enter a name and a PIN.');
+            let m = edit ? M(edit) : null;
+            if (!okD(v('mj'))) return say2('Write the join date as YYYY-MM-DD.');
+            if (pin !== m?.pin && !/^\d{4,8}$/.test(pin)) return say2('A new PIN must be 4 to 8 digits.');
+            if (m?.admin && !ad && act().filter(x => x.admin).length < 2) return say2('The club needs at least one admin.');
+            if (!m) { const la = num('ml'); if (la && !okL(v('mls'))) return say2(BAD); m = { id: Date.now(), loans: la ? [{ date: v('mls'), start: v('mls'), amt: la, bal: la }] : [], dueDep: 0, dueInt: 0, hist: [], paid: '', active: true, pic: '', save: 0 }; D.members.push(m) }
+            const old = m.name ? `${m.name}, saved ${m.save}, admin ${!!m.admin}` : 'new';
+            Object.assign(m, { name, pin, join: v('mj'), save: num('ms'), admin: ad ? m.admin || c().month : '' }); if (newPic) m.pic = newPic; newPic = '';
+            log(`member ${old} → ${name}, saved ${m.save}, admin ${ad}`); if (m === me && !ad) { adm = false; tab = 'my' } edit = null; save(); say('Member saved.')
+        }
+        function removeMember() {
+            const m = M(edit); if (m === me || owed(m) || m.dueInt) return say2('Cannot remove yourself or a member who owes money.');
+            if (m.save > totals().cash) return say2('Their savings are currently out on loan, so they cannot be refunded yet.');
+            if (!removeMember.sure) { removeMember.sure = m.id } if (removeMember.sure !== m.id || !removeMember.armed) { removeMember.armed = true; removeMember.sure = m.id; msg = `Press Remove again to refund ${m.save} savings and remove ${m.name}.`; $('msg').textContent = msg; return }
+            log(`removed ${m.name}, refunded ${m.save}`); m.save = 0; m.active = false; removeMember.armed = false; edit = null; save(); say('Member removed.')
+        }
+
+        function loans() {
+            return `<section>${inp('gd', 'Date loan is given (YYYY-MM-DD)')}</section><section><h3>Loan requests</h3>${table(['Member', 'Amount', 'Status', ''], D.req.map(r => `<tr><td>${esc(M(r.mid).name)}<td>${rs(r.amt)}<td>${r.status}<td>${r.status === 'Pending' ? btn(`decide(${r.id},1)`, 'Approve', 1) + btn(`decide(${r.id},0)`, 'Reject') : ''}`))}</section>
+<section><h3>Manual interest rate</h3><p>Replaces the automatic rate for one member, for the months you choose.</p><label><span>Member</span><select id="fm">${act().map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>${inp('fr', 'Rate % per month', '', 'number')}${inp('fn', 'For how many months (blank = until removed)', '', 'number')}${btn('setRate()', 'Set rate', 1)}${table(['Member', 'Manual rate', 'Last month', ''], act().filter(m => fixedAt(m, c().month) !== undefined).map(m => `<tr><td>${esc(m.name)}<td>${m.fixed}%<td>${m.until || 'Until removed'}<td>${btn(`clearRate(${m.id})`, 'Use automatic rate')}`))}</section>
+<section><h3>Emergency loan</h3><p>Can use the reserve.</p><label><span>Member</span><select id="em">${act().map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>${inp('ea', 'Amount', '', 'number')}${btn('emergency()', 'Give loan', 1)}</section>`
+        }
+        function decide(id, ok) { const r = D.req.find(x => x.id === id), m = M(r.mid), d = v('gd'); if (ok && !okL(d)) return say2(BAD); if (ok && (!m.active || !addLoan(m, r.amt, false, d))) return say2('Not enough money available, or member removed.'); r.status = ok ? 'Approved' : 'Rejected'; log(`${r.status} loan of ${r.amt} for ${m.name}`); save(); say(r.status + '.') }
+        function emergency() { const m = M(v('em')), a = num('ea'), d = v('gd'); if (!okL(d)) return say2(BAD); if (!a || !addLoan(m, a, true, d)) return say2('Enter an amount within the money not out on loan.'); log(`emergency loan of ${a} to ${m.name}`); save(); say('Loan recorded.') }
+
+        let pid = 0, draft = null, armed = '';
+        function rowsOf(m) { const R = {}, get = k => R[k] || (R[k] = { m: k, dep: 0, int: 0, rep: 0, loan: 0, ren: false, em: 0 }); m.hist.forEach(h => { if (!(h.dep || h.int || h.rep || h.ren)) return; const r = get(h.m); r.dep += h.dep; r.int += h.int; r.rep += h.rep; r.ren = r.ren || h.ren }); m.loans.forEach(l => { const r = get(l.date); r[l.em ? 'em' : 'loan'] += l.amt; if (l.start.slice(0, 7) !== l.date.slice(0, 7) && l.bal && !m.loans.some(x => x.date.slice(0, 7) === l.start.slice(0, 7))) get(l.start.slice(0, 7)).ren = true }); return Object.values(R).sort((a, b) => a.m.localeCompare(b.m)).map(r => [r.m, r.dep, r.int, r.rep, r.loan, r.em, r.ren ? 'yes' : 'no'].join(', ')).join('\n') }
+        function past() {
+            const list = act(); if (!list.some(m => m.id == pid)) { pid = list[0].id; draft = null } const m = M(pid); if (draft === null) draft = rowsOf(m);
+            const H = ['Date (BS)', 'Deposit', 'Interest', 'Repaid', 'New loan', 'Emergency loan', 'Renewed', ''];
+            const rows = grid().map((r, i) => '<tr>' + [0, 1, 2, 3, 4, 5].map(j => `<td><input aria-label="${H[j]}" style="width:${j ? 90 : 125}px" ${j ? 'inputmode="decimal"' : 'placeholder="YYYY-MM-DD"'} value="${esc(r[j] || '')}" oninput="cell(${i},${j},this.value)">`).join('') + `<td><input type="checkbox" aria-label="Renewed" ${r[6] === 'yes' ? 'checked' : ''} onchange="cell(${i},6,this.checked?'yes':'no')"><td>${btn(`delRow(${i})`, 'Delete')}`);
+            return `<section><h3>Past records</h3><label><span>Member</span><select onchange="pid=+this.value;draft=null;armed='';say('')">${list.map(x => `<option value="${x.id}" ${x.id == pid ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><p>Now: saved ${rs(m.save)}, loan ${rs(owed(m))}.</p></section>
+<section><h3>Records for ${esc(m.name)}</h3><p>Use a full date for loans. Year and month (YYYY-MM) is enough for payments only.</p>${table(H, rows)}<p>${btn('addRow()', 'Add row')}</p><textarea id="hx" hidden>${esc(draft)}</textarea><p>${inp('os', 'Savings not listed in the rows', Math.max(0, r2(m.save - sum(m.hist, h => h.dep))), 'number')}${inp('ud', 'Unpaid deposit now', m.dueDep, 'number')}${inp('ui', 'Unpaid interest now', m.dueInt, 'number')}</p>${btn('savePast()', 'Save records', 1)}</section>`
+        }
+        const grid = () => draft ? draft.split('\n').map(l => l.split(',').map(x => x.trim())) : [];
+        const pack = g => draft = g.map(r => r.join(', ')).join('\n');
+        function cell(i, j, x) { const g = grid(); g[i][j] = x.replace(/[,\n]/g, '').trim(); pack(g); $('hx').value = draft; armed = '' }
+        function addRow() { const g = grid(); g.push(['', '', '', '', '', '', 'no']); pack(g); armed = ''; draw() }
+        function delRow(i) { const g = grid(); g.splice(i, 1); pack(g); armed = ''; draw() }
+        function say2(t) { msg = t; $('msg').textContent = t; $('msg').scrollIntoView({ block: 'nearest' }) }
+        function savePast() {
+            const m = M(pid), now = c().month, rows = [], seen = {}, pay = {};
+            for (const line of v('hx').split('\n')) {
+                if (/^[,\s]*(no)?$/.test(line)) continue; const p = (line.includes('\t') ? line.split('\t').map(x => x.replace(/,/g, '')) : line.split(',')).map(x => x.trim()); const k = p[0], n = [1, 2, 3, 4, 5].map(i => +(p[i] || 0));
+                const mo = k.slice(0, 7); if ((n[3] || n[4]) && !okD(k)) return say2('Add the day for the loan on: ' + line);
+                if (n[0] || n[1] || n[2]) { if (pay[mo]) return say2('Payments for ' + mo + ' appear twice.'); pay[mo] = 1 }
+                if ((!okM(k) && !okD(k)) || n.some(x => !(x >= 0))) return say2('Check this line: ' + line); if (seen[k]) return say2(k + ' appears twice.'); if (mo > now) return say2(k + ' is after the current meeting month.');
+                if (mo === now && m.paid !== now && (n[0] || n[1] || n[2])) return say2('Enter payments for ' + now + ' in Meeting entry.'); seen[k] = 1; rows.push({ m: k, dep: n[0], int: n[1], rep: n[2], loan: n[3], em: n[4], ren: /^y/i.test(p[6] || '') })
+            }
+            const when = r => r.m.length === 7 ? r.m + '-99' : r.m; rows.sort((a, b) => when(a).localeCompare(when(b))); const loans = [], hist = []; let save = num('os');
+            for (const r of rows) {
+                let left = r.rep; for (const l of loans) { const x = Math.min(l.bal, left); l.bal = r2(l.bal - x); left = r2(left - x) } if (left > 0) return say2(r.m + ': repaid is more than the loan owed.'); if (r.ren) loans.forEach(l => { if (l.bal) { l.start = r.m.slice(0, 7); delete l.prev } });
+                if (r.loan || r.em) restart(loans, r.m.slice(0, 7));
+                if (r.loan) loans.push({ date: r.m, start: r.m, amt: r.loan, bal: r.loan }); if (r.em) loans.push({ date: r.m, start: r.m, amt: r.em, bal: r.em, em: true }); save = r2(save + r.dep); if (r.dep || r.int || r.rep || r.loan || r.ren) { const mm = r.m.slice(0, 7); let h = hist.find(x => x.m === mm); if (!h) hist.push(h = { m: mm, dep: 0, int: 0, rep: 0, loan: 0, ren: false }); h.dep += r.dep; h.int += r.int; h.rep += r.rep; h.loan += r.loan; h.ren = h.ren || r.ren }
+            }
+            m.hist.filter(h => h.miss).forEach(h => { const x = hist.find(y => y.m === h.m); if (!x) hist.push(h) }); hist.sort((a, b) => a.m.localeCompare(b.m));
+            const bal = sum(loans, l => l.bal), key = pid + v('hx') + v('os');
+            if (armed !== key) { armed = key; return say2(`This replaces ${m.name}'s records. New savings ${save}, loan ${bal}. Press Save records again to confirm.`) }
+            log(`past records for ${m.name}: savings ${m.save} → ${save}, loan ${owed(m)} → ${bal}`); Object.assign(m, { save, loans, hist, dueDep: num('ud'), dueInt: num('ui') }); armed = ''; draft = null; persist(); say(m.name + ' records saved.')
+        }
+        const F = [['name', 'Club name'], ['estd', 'Established (BS)'], ['meet', 'Meeting date'], ['time', 'Meeting time'], ['currency', 'Currency'], ['type', 'Club type'], ['month', 'Current meeting month (BS)'], ['monthly', 'Monthly deposit'], ['r1', 'First interest %'], ['months', 'Higher rate starts at month count'], ['r2', 'Later interest %'], ['reserve', 'Emergency reserve'], ['openInt', 'Interest earned before this app']], NUM = ['monthly', 'r1', 'months', 'r2', 'reserve', 'openInt'];
+        function club() { const y = +c().month.slice(0, 4), fy = +c().month.slice(5) >= 4 ? y : y - 1; return `<section><h3>Club details</h3><p>Members: ${act().length}. Financial year: ${fy}/${String(fy + 1).slice(2)}.</p>${F.map(f => inp('f_' + f[0], f[1], c()[f[0]])).join('')}<label style="display:block"><span>Rules</span><textarea id="rules" rows="5" cols="40">${esc(c().rules)}</textarea></label>${btn('saveClub()', 'Save details', 1)}</section>` }
+        function saveClub() { if (!okM(v('f_month'))) return say2('Write the month as YYYY-MM.'); const ch = [];[...F.map(f => f[0]), 'rules'].forEach(k => { let n = v(k === 'rules' ? k : 'f_' + k); if (NUM.includes(k)) n = Math.max(0, +n || 0); if (n !== c()[k]) { ch.push(`${k}: ${c()[k]} → ${n}`); c()[k] = n } }); if (ch.length) log(ch.join('; ')); save(); say('Details saved.') }
+        const history = () => `<section><h3>Change history</h3>${table(['When', 'Who', 'Change'], D.log.map(l => `<tr><td>${l.at}<td>${esc(l.by)}<td style="white-space:normal">${esc(l.t)}`))}</section>`;
+
+        let adm = false;
+        const contactFields = m => `${inp('an', 'Name', m.name)}${inp('ab', 'Date of birth (YYYY-MM-DD, BS)', m.dob || '')}${inp('ph', 'Mobile number', m.phone || '', 'tel')}${inp('em2', 'Email', m.email || '', 'email')}<label><span>Profile picture</span><input type="file" accept="image/*" onchange="photo(this)"></label>`;
+        function readContact() {
+            const name = v('an'), dob = v('ab'), phone = v('ph'), email = v('em2');
+            if (!name) return say2('Enter your name.'); if (dob && !okD(dob)) return say2('Write dates as YYYY-MM-DD.');
+            if (phone && !/^\+?\d{7,15}$/.test(phone)) return say2('Enter a mobile number of 7 to 15 digits.');
+            if (email && !/^\S+@\S+\.\S+$/.test(email)) return say2('Enter a valid email address.');
+            return { name, dob, phone, email }
+        }
+        function profile() { const m = me; return `<section>${pic(m)} <h2>${esc(m.name)}</h2><p>Admin since ${esc(m.admin)}</p></section><section><h3>Edit my details</h3>${contactFields(m)}${inp('aj', 'Joined date (YYYY-MM-DD, BS)', m.join)}<p>${btn('saveProfile()', 'Save details', 1)}</p></section>` }
+        function saveProfile() { const d = readContact(); if (!d) return; const join = v('aj'); if (!okD(join)) return say2('Write dates as YYYY-MM-DD.'); Object.assign(me, d, { join }); if (newPic) me.pic = newPic; done(`${me.name} updated their admin profile`) }
+        function mine() {
+            const m = me; return `<section>${pic(m)} <h2>${esc(m.name)}</h2><p>Date of birth: ${esc(m.dob || 'Not added')}<br>Joined: ${esc(m.join)}<br>Mobile: ${esc(m.phone || 'Not added')}<br>Email: ${esc(m.email || 'Not added')}</p></section>
+<section><h3>Edit my details</h3>${contactFields(m)}<p>${btn('saveMine()', 'Save details', 1)}</p></section>
+<section><h3>Reset PIN</h3>${inp('po', 'Current PIN', '', 'password')}${inp('p1', 'New PIN', '', 'password')}${inp('p2', 'New PIN again', '', 'password')}${btn('savePin()', 'Reset PIN', 1)}</section>`
+        }
+        function saveMine() { const d = readContact(); if (!d) return; Object.assign(me, d); if (newPic) me.pic = newPic; done(`${me.name} updated their profile`) }
+        function done(t) { log(t); save(); say('Saved.') }
+        function savePin() { const a = v('p1'); if (v('po') !== me.pin) return say2('Current PIN is wrong.'); if (!/^\d{4,8}$/.test(a)) return say2('New PIN must be 4 to 8 digits.'); if (a !== v('p2')) return say2('The new PINs do not match.'); me.pin = a; done(`${me.name} reset their PIN`) }
+        const backupBox = () => `<section><h3>Backup and restore</h3><p>${btn('backup()', 'Download backup', 1)}</p><label><span>Backup file to restore</span><input type="file" id="bf" accept=".json"></label> ${btn('restore()', 'Restore')}<p>Restoring replaces all records in this browser.</p></section>`;
+        function backup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' })); a.download = 'club-backup-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); say('Backup downloaded. Check your Downloads folder.') }
+        let restoreKey = '';
+        function restore() {
+            const f = $('bf').files[0]; if (!f) return say2('Choose a backup file first.'); const r = new FileReader(); r.onload = () => {
+                let d; try { d = JSON.parse(r.result) } catch (e) { }
+                if (!d || !d.club || !Array.isArray(d.members)) return say2('This is not a club backup file.'); const k = f.name + f.size; if (restoreKey !== k) { restoreKey = k; return say2('This replaces all current records. Press Restore again to confirm.') }
+                D = d; restoreKey = ''; me = null; adm = false; draft = null; det = null; edit = null; tab = 'home'; save(); say('Records restored. Log in again.')
+            }; r.readAsText(f)
+        }
+        const TYPES = [{ description: 'Club data', accept: { 'application/json': ['.json'] } }];
+        async function linkFile(isNew) {
+            if (!window.showOpenFilePicker) return say2('Use Chrome or Edge on a computer to save to a data file.');
+            try {
+                if (isNew) { file = await showSaveFilePicker({ suggestedName: 'club-data.json', types: TYPES }); save() }
+                else { const [h] = await showOpenFilePicker({ types: TYPES }); const d = JSON.parse(await (await h.getFile()).text()); if (!d || !d.club || !Array.isArray(d.members)) return say2('This is not a club data file.'); file = null; D = d; save(); file = h }
+                me = null; adm = false; draft = null; det = null; edit = null; say('Saving to ' + file.name + '. Log in to continue.')
+            } catch (e) { if (e.name !== 'AbortError') say2('Could not open the file.') }
+        }
+        const fileBox = () => `<section><h3>Data file</h3><p><b>${file ? 'Saving to ' + esc(file.name) : 'No data file connected. Open yours before entering records.'}</b></p>${btn('linkFile(false)', 'Open my data file', 1)} ${btn('linkFile(true)', 'Create new data file')}</section>`;
+        const ONLINE = typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname || '');
+        const b64 = u => btoa(Array.from(new Uint8Array(u), x => String.fromCharCode(x)).join('')), un = t => Uint8Array.from(atob(t), x => x.charCodeAt(0));
+        async function keyFor(name, pass, salt) {
+            const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(name.trim().toLowerCase() + '\n' + pass), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+        }
+        const snapshot = m => ({ name: m.name, club: c().name, month: c().month, cur: c().currency, updated: new Date().toLocaleDateString(), save: m.save, loan: owed(m), count: [...new Set(m.loans.filter(l => l.bal > 0).map(l => Math.max(0, since(l))))].join(' and '), rate: rates(m), pay: r2((m.paid === c().month ? 0 : +c().monthly + interest(m)) + m.dueDep + m.dueInt), loans: m.loans.map(l => [l.date, l.amt, l.bal]), hist: m.hist.map(h => [h.m, h.dep, h.int, h.rep, h.loan]) });
+        async function buildShare() { const salt = crypto.getRandomValues(new Uint8Array(16)), list = []; for (const m of act().filter(m => m.web)) { const iv = crypto.getRandomValues(new Uint8Array(12)), key = await keyFor(m.name, m.web, salt); list.push({ iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(snapshot(m))))) }) } return { salt: b64(salt), list } }
+        async function share() { if (!act().some(m => m.web)) return say2('Set an online password for at least one member first.'); const x = await buildShare(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(x)], { type: 'application/json' })); a.download = 'members.json'; document.body.appendChild(a); a.click(); a.remove(); say2(`members.json downloaded for ${x.list.length} of ${act().length} members. Upload it to GitHub.`) }
+        function setWeb() { const m = M(v('wm')), p = v('wp'); if (p.length < 12) return say2('Use at least 12 characters, such as several unrelated words.'); m.web = p; log(`online password set for ${m.name}`); save(); say('Online password saved for ' + m.name + '.') }
+        const shareBox = () => `<section><h3>Online member view</h3><p>Only members with an online password are included. Members can view, not change.</p><label><span>Member</span><select id="wm">${act().map(m => `<option value="${m.id}">${esc(m.name)}${m.web ? ' (password set)' : ''}</option>`).join('')}</select></label>${inp('wp', 'Online password (12 or more characters)', '', 'password')}${btn('setWeb()', 'Save password')} <p>${inp('gu', 'GitHub username', D.gh?.owner)}${inp('gr', 'Repository name', D.gh?.repo)}${inp('gt', token ? 'Access token (remembered until you close the app)' : 'Access token', '', 'password')}</p><p>${btn('pushGitHub()', 'Update GitHub', 1)} ${btn('share()', 'Download members.json')}</p></section>`;
+        let token = '';
+        async function pushGitHub() {
+            const owner = v('gu'), repo = v('gr'), t = v('gt') || token;
+            if (!/^[\w-]+$/.test(owner) || !/^[\w.-]+$/.test(repo)) return say2('Enter your GitHub username and repository name (not the full address).');
+            if (!t) return say2('Paste your GitHub access token.'); if (!act().some(m => m.web)) return say2('Set an online password for at least one member first.');
+            D.gh = { owner, repo }; save(); say2('Updating GitHub...');
+            try {
+                const url = `https://api.github.com/repos/${owner}/${repo}/contents/members.json`, headers = { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' };
+                const old = await fetch(url, { headers, cache: 'no-store' }); if (!old.ok && old.status !== 404) throw old.status; const sha = old.ok ? (await old.json()).sha : undefined;
+                const x = await buildShare(), r = await fetch(url, { method: 'PUT', headers, body: JSON.stringify({ message: 'Update member data', content: btoa(JSON.stringify(x)), sha }) }); if (!r.ok) throw r.status;
+                token = t; log(`updated GitHub member data (${x.list.length} members)`); save(); say(`GitHub updated for ${x.list.length} of ${act().length} members. The site may take a few minutes to show it.`)
+            }
+            catch (e) { say2(e === 401 ? 'GitHub rejected the token. Check it has not expired.' : e === 403 || e === 404 ? 'GitHub refused access. Check the username, repository name and token permission (Contents: read and write).' : typeof e === 'number' ? 'GitHub update failed (error ' + e + '). Try again.' : 'Could not reach GitHub. Check your internet connection.') }
+        }
+        let seen = null;
+        async function openShare() {
+            const name = v('on'), pass = v('op'); msg = 'Checking...'; $('msg').textContent = msg; let x;
+            try { const r = await fetch('members.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; x = await r.json() } catch (e) { return say2('No member data is available yet. Try again later.') }
+            const key = await keyFor(name, pass, un(x.salt)); for (const e of x.list) { try { seen = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(e.iv) }, key, un(e.data)))); msg = ''; return draw() } catch (err) { } } say2('Wrong name or password.')
+        }
+        function onlineView() {
+            const m = seen, money = n => esc(m.cur) + ' ' + (+n).toLocaleString('en-IN'), rows = (a, first) => a.map(r => '<tr><td>' + esc(r[0]) + r.slice(1).map(x => '<td>' + money(x)).join(''));
+            return `<h1>Club Finance Manager</h1><p id="msg" role="status">${esc(msg)}</p>` + (!m ? `<section><h3>Member login</h3>${inp('on', 'Name')}${inp('op', 'Online password', '', 'password')} ${btn('openShare()', 'View my account', 1)}</section>` :
+                `<section><h2>${esc(m.name)}</h2><p>${esc(m.club)}. Updated ${esc(m.updated)} (AD).</p><div class="g">${[['Total saved', money(m.save)], ['Loan remaining', money(m.loan)], ['Month count', m.loan ? esc(m.count) : 'No loan'], ['Interest rate', m.loan ? esc(m.rate) : 'No loan'], ['To pay for ' + esc(m.month), money(m.pay)]].map(x => `<div>${x[0]}<b>${x[1]}</b></div>`).join('')}</div></section>
+<section><h3>Loan history</h3>${table(['Taken', 'Amount', 'Remaining'], rows(m.loans))}<h3>Payment history</h3>${table(['Month', 'Deposit', 'Interest', 'Repaid', 'New loan'], rows(m.hist))}<p>${btn("seen=null;msg='';draw()", 'Log out')}</p></section>`)
+        }
+        function draw() {
+            if (ONLINE) { $('app').innerHTML = onlineView(); return } newPic = ''; D.members.forEach(m => { if (m.paid === c().month) m.loans.forEach(l => delete l.prev) }); const views = { my: adm ? profile : mine, money: my, fund: fundView, entry, members, past, loans, club: () => club() + shareBox() + backupBox(), history };
+            if (me && !adm && tab !== 'money') tab = 'my';
+            const tabs = adm ? [['my', 'My account'], ['fund', 'Fund'], ['entry', 'Meeting entry'], ['members', 'Members'], ['past', 'Past records'], ['loans', 'Loans'], ['club', 'Club details'], ['history', 'History']] : [['my', 'Profile'], ['money', 'Financial']];
+            $('app').innerHTML = `<h1>Club Finance Manager</h1>${me ? `<nav>${tabs.map(t => btn(`tab='${t[0]}';edit=null;det=null;draft=null;armed='';say('')`, t[1], tab === t[0])).join('')}${btn("me=null;draft=null;armed='';say('')", 'Log out')}</nav>` : ''}<p id="msg" role="status">${esc(msg)}</p>${me ? views[tab]() : fileBox() + home()}`
+        }
+        draw();
+    </script>
+</body>
+
+</html>
